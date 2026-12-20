@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProSafe Certificate Verification</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; max-width: 400px; width: 100%; }
+        .logo { max-width: 200px; margin-bottom: 20px; }
+        h1 { color: #1a365d; font-size: 22px; margin: 0; }
+        p.subtitle { color: #4a5568; margin-top: 5px; font-size: 14px; }
+        .status { color: #38a169; font-weight: bold; margin-top: 20px; font-size: 20px; }
+        .error { color: #e53e3e; font-weight: bold; margin-top: 20px; }
+        .data-row { margin: 10px 0; text-align: left; background: #edf2f7; padding: 12px; border-radius: 6px; }
+        .data-label { font-weight: bold; color: #2d3748; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .data-value { color: #1a202c; font-size: 16px; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <img src="logo.png" alt="ProSafe Logo" class="logo">
+        <h1>ProSafe Verification</h1>
+        <p class="subtitle">Certificate Authenticity Portal</p>
+        
+        <div id="result">
+            <p class="status" style="color: #4a5568;">Loading...</p>
+        </div>
+    </div>
+
+    <script>
+        async function verifyCertificate() {
+            const resultEl = document.getElementById('result');
+            const params = new URLSearchParams(window.location.search);
+            const certId = params.get('id');
+
+            if (!certId) {
+                resultEl.innerHTML = '<p class="error">No certificate ID provided in the URL.</p>';
+                return;
+            }
+
+            try {
+                const response = await fetch('data.json');
+                if (!response.ok) throw new Error('Could not load data');
+                const data = await response.json();
+
+                if (!data[certId]) {
+                    resultEl.innerHTML = '<p class="error">❌ Certificate Not Found or Invalid.</p>';
+                } else {
+                    const cert = data[certId];
+                    resultEl.innerHTML = `
+                        <p class="status">✅ Verified by ProSafe</p>
+                        <div class="data-row">
+                            <div class="data-label">Name</div>
+                            <div class="data-value">${cert.name}</div>
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">Training Topic</div>
+                            <div class="data-value">${cert.topic}</div>
+                        </div>
+                        <div class="data-row">
+                            <div class="data-label">Issue Date</div>
+                            <div class="data-value">${cert.date}</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultEl.innerHTML = `<p class="error">Connection Error: ${error.message}</p>`;
+            }
+        }
+        verifyCertificate();
+    </script>
+</body>
+</html>
