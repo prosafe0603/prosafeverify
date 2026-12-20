@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProSafe Admin Panel</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; margin: 0; padding: 20px; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        h1 { color: #1a365d; font-size: 22px; text-align: center; }
+        label { display: block; margin-top: 15px; font-weight: bold; color: #2d3748; font-size: 13px; }
+        input { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+        button { width: 100%; margin-top: 20px; padding: 12px; background: #1a365d; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #2a4a7f; }
+        .result { margin-top: 25px; text-align: center; }
+        #qr { margin-top: 15px; }
+        .json-box { margin-top: 15px; background: #edf2f7; padding: 12px; border-radius: 6px; text-align: left; font-family: monospace; font-size: 13px; white-space: pre-wrap; word-break: break-all; }
+        .note { font-size: 12px; color: #718096; margin-top: 10px; }
+        .link-box { margin-top: 10px; background: #e6fffa; padding: 10px; border-radius: 6px; font-size: 13px; word-break: break-all; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>ProSafe Admin Panel</h1>
+
+    <label>Full Name</label>
+    <input type="text" id="name" placeholder="e.g. Adil Errguita">
+
+    <label>Training Topic</label>
+    <input type="text" id="topic" placeholder="e.g. Fire Fighting">
+
+    <label>Issue Date</label>
+    <input type="date" id="date">
+
+    <button onclick="generate()">Generate Certificate</button>
+
+    <div class="result hidden" id="result">
+        <h2>QR Code</h2>
+        <div id="qr"></div>
+
+        <h2>Verification Link</h2>
+        <div class="link-box" id="linkBox"></div>
+
+        <h2>Paste this into data.json</h2>
+        <div class="json-box" id="jsonBox"></div>
+
+        <p class="note">
+            1. Download the QR code and place it on the certificate.<br>
+            2. Go to GitHub → data.json → Edit.<br>
+            3. Add the JSON block above (don't forget the comma).<br>
+            4. Commit changes. Done!
+        </p>
+    </div>
+</div>
+
+<!-- QR library -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+<script>
+    // ⚠️ Use your official base URL here
+    const BASE_URL = 'https://prosafe0603.github.io/prosafeverify/?id=';
+
+    function generateRandomId() {
+        // Simple unique ID: 8 chars lowercase + numbers
+        return 'ps-' + Math.random().toString(36).substring(2, 10);
+    }
+
+    function generate() {
+        const name = document.getElementById('name').value.trim();
+        const topic = document.getElementById('topic').value.trim();
+        const date = document.getElementById('date').value;
+
+        if (!name || !topic || !date) {
+            alert('Please fill all fields.');
+            return;
+        }
+
+        const id = generateRandomId();
+        const link = BASE_URL + id;
+
+        // Show result
+        document.getElementById('result').classList.remove('hidden');
+
+        // QR
+        const qrContainer = document.getElementById('qr');
+        qrContainer.innerHTML = '';
+        new QRCode(qrContainer, {
+            text: link,
+            width: 200,
+            height: 200,
+            colorDark : "#000000",
+            colorLight : "#ffffff",
+            correctLevel : QRCode.CorrectLevel.H
+        });
+
+        // Link text
+        document.getElementById('linkBox').innerText = link;
+
+        // JSON block
+        const jsonBlock =
+`"${id}": {
+  "name": "${name}",
+  "topic": "${topic}",
+  "date": "${date}"
+}`;
+        document.getElementById('jsonBox').innerText = jsonBlock;
+
+        // Add download QR button
+        const qrCanvas = qrContainer.querySelector('canvas');
+        if (qrCanvas) {
+            const btn = document.createElement('button');
+            btn.innerText = 'Download QR Code';
+            btn.style.marginTop = '10px';
+            btn.onclick = function() {
+                const a = document.createElement('a');
+                a.href = qrCanvas.toDataURL('image/png');
+                a.download = id + '-qr.png';
+                a.click();
+            };
+            qrContainer.appendChild(btn);
+        }
+    }
+</script>
+</body>
+</html>
